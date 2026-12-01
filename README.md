@@ -8,18 +8,16 @@ These templates are the ones scaffolded by the `create` command of [`@crowdin/se
 
 ## What's inside
 
-Two templates are client-side apps. Both implement the same sample app: a **projects dashboard** that fills the `organization-menu` and `profile-resources-menu` slots in the Crowdin UI: it lists project groups and projects, shows live translation progress per project, supports sorting and navigation through nested groups, and is localized with Lingui (English source, Japanese translation included). It adapts automatically to Crowdin (crowdin.com) vs Crowdin Enterprise.
+| Template | The app it starts | Built with |
+|----------|-------------------|------------|
+| [`templates/client-side-base`](templates/client-side-base) | A client-side app. Its sample is a projects dashboard | [`@crowdin/serverless-apps-sdk`](https://www.npmjs.com/package/@crowdin/serverless-apps-sdk). [`@crowdin/serverless-apps-cli`](https://www.npmjs.com/package/@crowdin/serverless-apps-cli) provides Vite, Tailwind CSS, Lingui, Biome, and the base tsconfig, so the project contains app code only |
+| [`templates/server-side-base`](templates/server-side-base) | A server-side app. Its sample is a machine translation engine with a settings page | [`@crowdin/app-project-module`](https://www.npmjs.com/package/@crowdin/app-project-module). The app is a Cloudflare Worker that Crowdin hosts for you |
 
-The two templates differ only in who owns the build toolchain:
+The **projects dashboard** fills the `organization-menu` and `profile-resources-menu` slots in the Crowdin UI: it lists project groups and projects, shows live translation progress per project, supports sorting and navigation through nested groups, and is localized with Lingui (English source, Japanese translation included). It adapts automatically to Crowdin (crowdin.com) vs Crowdin Enterprise.
 
-| Template | Toolchain | Pick it when |
-|----------|-----------|--------------|
-| [`templates/projects-dashboard-cli`](templates/projects-dashboard-cli) | Zero-config: [`@crowdin/serverless-apps-cli`](https://www.npmjs.com/package/@crowdin/serverless-apps-cli) provides Vite, Tailwind CSS, Lingui, Biome, and the base tsconfig. The project contains app code only. | You want the batteries-included path and CLI-managed upgrades |
-| [`templates/projects-dashboard-standalone`](templates/projects-dashboard-standalone) | Self-owned: the project carries its own `vite.config.ts`, `lingui.config.mjs`, `biome.json`, and build/dev scripts, built on [`@crowdin/serverless-apps-sdk`](https://www.npmjs.com/package/@crowdin/serverless-apps-sdk) alone. | You need full control over the toolchain or want to integrate an existing setup |
+The machine translation engine is yours to change in `src/index.ts`, or you replace its modules with others. Pick `server-side-base` when your app needs server-side logic, such as a machine translation engine, webhooks or custom file formats. The sections below describe the client-side template; the server-side template has its own layout, described in [its README](templates/server-side-base/README.md).
 
-The application source (`src/` and `locales/`) is identical between the two; the templates are a like-for-like comparison of the two toolchain approaches.
-
-A third template, [`templates/server-side-base`](templates/server-side-base), is a server-side app: a Cloudflare Worker built with [`@crowdin/app-project-module`](https://www.npmjs.com/package/@crowdin/app-project-module) that Crowdin hosts for you. It is a sample machine translation engine with a settings page; you make it yours, or replace its modules with others, in `src/index.ts`. Pick it when your app needs server-side logic, such as a machine translation engine, webhooks or custom file formats. The sections below describe the two client-side templates; the server-side template has its own layout, described in [its README](templates/server-side-base/README.md).
+The folders `templates/projects-dashboard-cli` and `templates/projects-dashboard-standalone` are kept for earlier versions of the CLI, which download them. New apps start from `client-side-base`.
 
 ## Requirements
 
@@ -35,7 +33,7 @@ The recommended way to start from these templates is the CLI: it scaffolds the p
 npm install --global @crowdin/serverless-apps-cli
 
 crowdin-serverless-apps login
-crowdin-serverless-apps create my-app --template projects-dashboard-cli   # or projects-dashboard-standalone
+crowdin-serverless-apps create my-app --template client-side-base
 cd my-app
 pnpm dev          # the app now runs live inside Crowdin with hot reload
 pnpm run publish  # build, upload, and serve the app from Crowdin
@@ -45,20 +43,21 @@ To work on the templates in this repository directly, run `pnpm install` inside 
 
 ## Commands
 
-Available in both client-side templates:
+In the client-side template:
 
 | Command | Description |
 |---------|-------------|
 | `pnpm dev` | Dev server on port 8080 (or the next free port) with hot reload; the app loads live inside Crowdin |
 | `pnpm build` | Production build → `dist/`, packed as `dist/<app-name>.crowdinapp` (the manifest plus the build) |
+| `pnpm run publish` | Build, send the app file to Crowdin, and switch the app to serve it |
 | `pnpm extract` | Scan the source for translatable text and update `locales/*.po` |
 | `pnpm lint` | Lint with Biome |
 | `pnpm format` | Auto-format with Biome |
 | `pnpm typecheck` | Type-check with `tsc --noEmit` |
 
-The CLI template additionally has `pnpm run publish` (build, send the app file to Crowdin, and switch the app to serve it). Note the explicit `run`: plain `pnpm publish` invokes pnpm's built-in registry publish, which never reaches the script.
+Note the explicit `run` in `pnpm run publish`: plain `pnpm publish` invokes pnpm's built-in registry publish, which never reaches the script.
 
-## Anatomy of a client-side template
+## Anatomy of the client-side template
 
 ```
 manifest.json                    # app manifest: name, scopes, UI modules
