@@ -2,7 +2,7 @@
 
 A server-side Crowdin app that Crowdin hosts for you. It starts as a sample machine translation engine. The app is a [Cloudflare Worker](https://developers.cloudflare.com/workers/) built with `createCloudflareWorker` from [`@crowdin/app-project-module`](https://www.npmjs.com/package/@crowdin/app-project-module), so there is no server to run and no Cloudflare account to set up.
 
-Scaffolded from the `server-side-base` template of the [serverless apps starter kit](https://github.com/crowdin-community/serverless-apps-starter-kit). `create` deployed it and installed it in Crowdin as a machine translation engine that returns every string with the target language in front, as in `[uk] Hello`. It has a settings page: run `pnpm exec crowdin-serverless-apps preview` to open it. Make the engine yours in `src/index.ts`.
+Scaffolded from the `server-side-base` template of the [serverless apps starter kit](https://github.com/crowdin-community/serverless-apps-starter-kit). `create` deployed it as a machine translation engine that returns every string with the target language in front, as in `[uk] Hello`. Make the engine yours in `src/index.ts`: the first `pnpm run publish` installs the app in Crowdin. It has a settings page, which `pnpm exec crowdin-serverless-apps preview` then opens.
 
 ## Requirements
 
@@ -52,6 +52,8 @@ Modules are properties of the configuration returned in `src/index.ts`. The temp
 - `profileResourcesMenu` and `organizationMenu` are the settings page, on crowdin.com and on Crowdin Enterprise. The form is drawn from `formSchema`.
 
 An app of another type replaces them with its own modules. The [Crowdin Apps documentation](https://crowdin.github.io/app-project-module/) describes every module and its options. Routes of your own go in the `setup` option of `createCloudflareWorker`.
+
+When the app is installed, run `pnpm exec crowdin-serverless-apps uninstall` before a publish that changes its modules or scopes: the publish installs the app again, with the new ones.
 
 ## Project layout
 

@@ -25,6 +25,7 @@ pnpm logs         # shows what the deployed app logged
 pnpm typecheck    # tsc --noEmit
 pnpm exec crowdin-serverless-apps manifest validate  # checks `scopes` against the Crowdin API calls in src/
 pnpm exec crowdin-serverless-apps preview            # opens the page of a module in Crowdin
+pnpm exec crowdin-serverless-apps uninstall          # removes the app from Crowdin
 ```
 
 Run `publish` with the explicit `run`: plain `pnpm publish` triggers pnpm's built-in registry publish and never runs the script.
@@ -37,13 +38,11 @@ A change is finished when the last step holds, not when the code compiles.
 
 1. Edit `src/index.ts`. Done when `pnpm typecheck` passes.
 2. Make `scopes` cover the Crowdin API calls of the code. Done when `manifest validate` reports no finding.
-3. Run `pnpm run publish`. Done when it ends without an error and prints the app's address.
+3. Run `pnpm run publish`. When the app is installed and the change touches its modules or scopes, run `uninstall` before it. Done when it ends without an error and prints the app's address.
 4. Open `/manifest.json` at that address. Done when it lists the modules and the scopes of this change.
 5. Tell the person what to try in Crowdin, and pass on anything `publish` asked of them. Then run `pnpm logs`. Done when the requests of that try are in the logs without an error. A request can take a while to reach the logs, so look again before you conclude that it is missing.
 
-`create` deployed the sample app and installed nothing in Crowdin. The first `publish` installs the app, and Crowdin refuses it there when a module is not valid: fix what the message names and publish again. After a later publish that changed the modules or the scopes, the person applies the update in the app's settings in Crowdin. Crowdin accepts an app only when it has a module, so the app always keeps at least one.
-
-When the person removed the app in Crowdin and wants it back, run `pnpm run publish`: it installs the app again. Never run `install` without `--into` or `create` for that: each registers a second app.
+`create` deployed the sample app and installed nothing in Crowdin: `publish` installs the app when it is not installed. Without `uninstall` before a publish that changes the modules or the scopes, Crowdin keeps the old ones. `uninstall` also removes what the person set up for the app in Crowdin, such as who can use it, so tell them first. Crowdin accepts an app only when it has a module, so the app always keeps at least one.
 
 ## Scopes
 
