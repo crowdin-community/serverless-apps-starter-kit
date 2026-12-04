@@ -32,7 +32,7 @@ CROWDIN_CLIENT_SECRET=local
 | `pnpm build` | Build the app and pack it into its app file, `dist/<app-name>.crowdinapp` |
 | `pnpm run publish` | Build and deploy a new version of the app |
 | `pnpm logs` | Show what the deployed app logged |
-| `pnpm typecheck` | Type-check with `tsc --noEmit` |
+| `pnpm typecheck` | Type-check `src` and `ui` |
 
 Note the explicit `run` in `pnpm run publish`: plain `pnpm publish` invokes pnpm's built-in registry publish and never reaches the script.
 
@@ -51,7 +51,11 @@ Modules are properties of the configuration returned in `src/index.ts`. The temp
 - `customMT` is the engine. Its `translate` function gets the strings and the target language, and returns one translation for each string. Call your translation service there.
 - `profileResourcesMenu` and `organizationMenu` are the settings page, on crowdin.com and on Crowdin Enterprise. The form is drawn from `formSchema`.
 
-An app of another type replaces them with its own modules. The [Crowdin Apps documentation](https://crowdin.github.io/app-project-module/) describes every module and its options. Routes of your own go in the `setup` option of `createCloudflareWorker`.
+An app of another type replaces them with its own modules. The [module reference](https://crowdin.github.io/app-project-module/modules/) lists every module with its configuration key and links to the page that describes its options. Routes of your own go in the `setup` option of `createCloudflareWorker`.
+
+## Pages
+
+A page of a module is a React file `ui/<name>.tsx` with a default export, built with the components of [`@crowdin/serverless-apps-sdk/ui`](https://crowdin.github.io/serverless-apps/building-app/user-interface/). The module takes it as `uiPath: "ui/<name>"`, and `build` and `publish` make the page in `public/ui/<name>`. The context, the theme and requests to the app's routes come from [`@crowdin/app-project-module/ui`](https://crowdin.github.io/app-project-module/user-interface/#react-pages). A page shows only inside Crowdin: publish the app, then open the page with `pnpm exec crowdin-serverless-apps preview`.
 
 When the app is installed, run `pnpm exec crowdin-serverless-apps uninstall` before a publish that changes its modules or scopes: the publish installs the app again, with the new ones.
 
@@ -60,8 +64,12 @@ When the app is installed, run `pnpm exec crowdin-serverless-apps uninstall` bef
 ```
 src/
   index.ts           # the app: configuration and modules
+ui/
+  <name>.tsx         # a page of a module (none in the template)
+  styles.css         # Tailwind and the Crowdin theme for every page
 public/              # static files; add logo.png for the app logo
   assets/            # SDK UI files, generated (not committed)
+  ui/                # the built pages, generated (not committed)
 wrangler.jsonc       # build and local-dev configuration
 .env                 # ties this folder to the deployed app; written by create or link (not committed)
 ```
