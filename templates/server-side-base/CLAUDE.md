@@ -55,6 +55,7 @@ A page of a module is a React file `ui/<name>.tsx` with a default export. The na
 - The text of a page has no translation catalogs: write it without Lingui macros.
 - A settings form, and any field that takes a key, stays a `formSchema` form that the SDK draws.
 - A page shows only inside Crowdin. Look at it after `pnpm run publish`, with `pnpm exec crowdin-serverless-apps preview`.
+- An app without a page keeps `ui` as it is: `pnpm typecheck` checks it.
 
 ## Scopes
 
