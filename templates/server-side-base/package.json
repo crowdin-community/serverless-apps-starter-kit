@@ -2,7 +2,7 @@
   "private": true,
   "name": "__APP_IDENTIFIER__",
   "version": "0.0.0",
-  "description": "A server-side Crowdin app that Crowdin hosts, built with the SDK's Cloudflare adapter. It starts as a sample machine translation engine.",
+  "description": "A server-side Crowdin app that Crowdin hosts, built with the SDK's Cloudflare adapter.",
   "license": "MIT",
   "type": "module",
   "scripts": {

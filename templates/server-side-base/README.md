@@ -66,7 +66,7 @@ src/
   index.ts           # the app: configuration and modules
 ui/
   <name>.tsx         # a page of a module (none in the template)
-  styles.css         # Tailwind and the Crowdin theme for every page
+  styles.css         # Tailwind and the Crowdin theme; the build imports it into every page
 public/              # static files; add logo.png for the app logo
   assets/            # SDK UI files, generated (not committed)
   ui/                # the built pages, generated (not committed)
