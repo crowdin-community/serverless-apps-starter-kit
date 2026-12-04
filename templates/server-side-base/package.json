@@ -2,7 +2,7 @@
   "private": true,
   "name": "__APP_IDENTIFIER__",
   "version": "0.0.0",
-  "description": "A server-side Crowdin app that Crowdin hosts, built with the SDK's Cloudflare adapter. It starts as a sample machine translation engine.",
+  "description": "A server-side Crowdin app that Crowdin hosts, built with the SDK's Cloudflare adapter.",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -10,15 +10,21 @@
     "build": "crowdin-serverless-apps build",
     "publish": "crowdin-serverless-apps publish",
     "logs": "crowdin-serverless-apps logs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p ui"
   },
   "dependencies": {
-    "@crowdin/app-project-module": "^3.20.0"
+    "@crowdin/app-project-module": "^3.22.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261104.1",
     "@crowdin/serverless-apps-cli": "0.x",
+    "@crowdin/serverless-apps-sdk": "0.x",
     "@types/express": "^5.0.6",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
     "wrangler": "4.157.0"
   },
