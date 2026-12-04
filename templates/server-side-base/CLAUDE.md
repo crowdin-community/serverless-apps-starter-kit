@@ -74,7 +74,7 @@ A scope outside `project`, such as `application.storage` (Crowdin Storage), `tm`
 - A route of your own that a page calls takes the Crowdin JWT that `appFetch` sends. The route checks it and gets the context and a Crowdin API client:
 
   ```ts
-  import { type CrowdinClientRequest, Scope } from "@crowdin/app-project-module";
+  import type { CrowdinClientRequest } from "@crowdin/app-project-module";
 
   // in setup: ({ app, crowdinApp, env }) => { ... }
   app.get("/api/progress", async (req, res) => {
@@ -86,7 +86,7 @@ A scope outside `project`, such as `application.storage` (Crowdin Storage), `tm`
   });
   ```
 
-  `moduleKey` is the key of the module whose page calls the route, as `/manifest.json` lists it: `<identifier>-tools` for the one `projectTools` module, for example. The call throws when the JWT is missing, expired or from another module, so answer `401` then. Do not set `key` on a module.
+  `moduleKey` is the key of the module whose page calls the route, as `/manifest.json` lists it. For the only module of its type it is `<identifier>-` and a suffix: `tools` for `projectTools`, `editor-panels` for `editorRightPanel`, `resources` for `organizationMenu`, `project-menu` for `projectMenu`, and the option's kebab-case name for the other menus and reports, such as `project-reports`. A `modal`, `chat` or `contextMenu` entry adds its index even when it is the only one: `modal-0`. The call throws when the JWT is missing, expired or from another module, so answer `401` then. Do not set `key` on a module.
 - `wrangler.jsonc` configures the build and the local run only. For the deployed app, Crowdin supplies what the file declares for local work (the database, the file storage, the assets, the variables) and the hostname, so the file has no `account_id`, `routes` or `triggers`.
 - The app identifier reaches the code as the `APP_IDENTIFIER` variable, so keep `identifier: env.APP_IDENTIFIER`.
 - Scheduled work goes through the SDK: call `crowdinApp.cron.schedule(expression, task)` in `setup`. Crowdin drives the schedule; the SDK documentation on background jobs has its limits on Workers.
