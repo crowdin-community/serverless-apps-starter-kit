@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "crowdin-apps-sdk prepare-assets && wrangler dev",
+    "dev": "crowdin-serverless-apps dev",
     "build": "crowdin-serverless-apps build",
     "publish": "crowdin-serverless-apps publish",
     "logs": "crowdin-serverless-apps logs",

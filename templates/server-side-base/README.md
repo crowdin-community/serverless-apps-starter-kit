@@ -14,21 +14,18 @@ Scaffolded from the `server-side-base` template of the [serverless apps starter 
 
 ```bash
 pnpm install
-pnpm dev        # runs the app locally with wrangler
+pnpm dev        # runs the app on your machine, inside Crowdin
 ```
 
-`pnpm dev` needs a `.dev.vars` file, which is not committed. Placeholder values are enough to open `/manifest.json` at the address it prints:
+While `pnpm dev` runs, Crowdin has the app installed a second time, with `-dev` at the end of its identifier: that one is the app on your machine. It restarts when you change `src`, and a change in `ui` shows after you reload the page in Crowdin. Ctrl+C removes it from Crowdin; the published app is not touched.
 
-```txt
-CROWDIN_CLIENT_ID=local
-CROWDIN_CLIENT_SECRET=local
-```
+The first run creates an OAuth app in Crowdin for the local run and writes its credentials to `.env`, which is not committed.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Run the app locally with `wrangler dev` |
+| `pnpm dev` | Run the app on your machine and install it in Crowdin until it stops |
 | `pnpm build` | Build the app and pack it into its app file, `dist/<app-name>.crowdinapp` |
 | `pnpm run publish` | Build and deploy a new version of the app |
 | `pnpm logs` | Show what the deployed app logged |
@@ -36,7 +33,7 @@ CROWDIN_CLIENT_SECRET=local
 
 Note the explicit `run` in `pnpm run publish`: plain `pnpm publish` invokes pnpm's built-in registry publish and never reaches the script.
 
-`build`, `publish` and `logs` are commands of [`@crowdin/serverless-apps-cli`](https://www.npmjs.com/package/@crowdin/serverless-apps-cli), a dev dependency of the app; the [CLI reference](https://crowdin.github.io/serverless-apps/reference/cli-commands/) describes them in full.
+`dev`, `build`, `publish` and `logs` are commands of [`@crowdin/serverless-apps-cli`](https://www.npmjs.com/package/@crowdin/serverless-apps-cli), a dev dependency of the app; the [CLI reference](https://crowdin.github.io/serverless-apps/reference/cli-commands/) describes them in full.
 
 A scope outside `project`, such as `tm` or `glossary`, is first added to the app's OAuth app in Crowdin. If `publish` asks for a token or a client secret, set it in your own terminal, never in a chat with an AI agent.
 
