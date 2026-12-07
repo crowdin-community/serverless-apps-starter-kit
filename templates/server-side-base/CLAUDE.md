@@ -73,8 +73,7 @@ A scope outside `project`, such as `application.storage` (Crowdin Storage), `tm`
 - It needs a login (`crowdin-serverless-apps login`) and a folder linked to the app.
 - While it runs, Crowdin has a second app with this app's name, whose identifier ends with `-dev`: that one runs on this machine. The published app is not touched.
 - A change in `src` restarts the local app, and a change of its modules or scopes installs it in Crowdin again, with no `uninstall`. A change in `ui` shows after the page is reloaded in Crowdin.
-- The first run creates an OAuth app named after the app, with `(dev)` at the end, and writes `CROWDIN_CLIENT_ID` and `CROWDIN_CLIENT_SECRET` to `.env`. Leave those two lines as they are, and never print them.
-- The project has no `.dev.vars` file: `dev` stops when it finds one.
+- The first run creates an OAuth app named after the app, with `(dev)` at the end, and writes `CROWDIN_CLIENT_ID` and `CROWDIN_CLIENT_SECRET` to `.dev.vars`, which is not committed. Leave those two lines as they are, and never print them.
 - Scheduled work does not run locally. Try it after `pnpm run publish`.
 - Stopping it (Ctrl+C) removes the local app from Crowdin, with what the person set up for it there.
 

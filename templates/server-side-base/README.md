@@ -19,7 +19,7 @@ pnpm dev        # runs the app on your machine, inside Crowdin
 
 While `pnpm dev` runs, Crowdin has the app installed a second time, with `-dev` at the end of its identifier: that one is the app on your machine. It restarts when you change `src`, and a change in `ui` shows after you reload the page in Crowdin. Ctrl+C removes it from Crowdin; the published app is not touched.
 
-The first run creates an OAuth app in Crowdin for the local run and writes its credentials to `.env`, which is not committed.
+The first run creates an OAuth app in Crowdin for the local run and writes its credentials to `.dev.vars`, which is not committed.
 
 ## Commands
 
