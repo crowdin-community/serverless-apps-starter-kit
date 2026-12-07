@@ -51,6 +51,7 @@ A page of a module is a React file `ui/<name>.tsx` with a default export. The na
 - Components come from `@crowdin/serverless-apps-sdk/ui`. `ui/styles.css` gives them Tailwind and the Crowdin theme. The build imports it into every page.
 - `useCrowdinContext`, `useTheme`, `useCrowdinEvent` and `appFetch` come from `@crowdin/app-project-module/ui`, never from `@crowdin/serverless-apps-sdk`. A page has no `AppUiProvider`.
 - A page reads and writes data through a route of the app: `appFetch("/api/<route>")` sends the Crowdin JWT, and the route checks it as [Architecture](#architecture) shows.
+- An editor panel learns its string from `useCrowdinEvent("string.change", handler)`. The event comes when the person moves to a string, not when the panel opens: until then, the panel asks them to pick one.
 - Shared components go in a folder of `ui`, such as `ui/components`: each file directly in `ui` is a page.
 - The text of a page has no translation catalogs: write it without Lingui macros.
 - A settings form, and any field that takes a key, stays a `formSchema` form that the SDK draws.
