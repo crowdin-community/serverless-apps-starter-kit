@@ -18,7 +18,7 @@ When the person wants another type of app (a webhook, a file format, a page else
 Node `^22.19 || ^24`, pnpm (`pnpm install` first).
 
 ```bash
-pnpm dev          # runs the app locally with wrangler (see "Local run")
+pnpm dev          # runs the app on this machine and installs it in Crowdin until it stops (see "Local run")
 pnpm build        # builds the app and packs dist/<app-name>.crowdinapp
 pnpm run publish  # builds and deploys a new version of the app
 pnpm logs         # shows what the deployed app logged
@@ -30,7 +30,7 @@ pnpm exec crowdin-serverless-apps uninstall          # removes the app from Crow
 
 Run `publish` with the explicit `run`: plain `pnpm publish` triggers pnpm's built-in registry publish and never runs the script.
 
-`build`, `publish` and `logs` are commands of `crowdin-serverless-apps`; each lists its options with `--help`. When one of them stops, it says why and what to do next: follow that message.
+`dev`, `build`, `publish` and `logs` are commands of `crowdin-serverless-apps`; each lists its options with `--help`. When one of them stops, it says why and what to do next: follow that message.
 
 ## Changing the app
 
@@ -55,7 +55,7 @@ A page of a module is a React file `ui/<name>.tsx` with a default export. The na
 - Shared components go in a folder of `ui`, such as `ui/components`: each file directly in `ui` is a page.
 - The text of a page has no translation catalogs: write it without Lingui macros.
 - A settings form, and any field that takes a key, stays a `formSchema` form that the SDK draws.
-- A page shows only inside Crowdin. Look at it after `pnpm run publish`, with `pnpm exec crowdin-serverless-apps preview`.
+- A page shows only inside Crowdin. Look at it after `pnpm run publish`, with `pnpm exec crowdin-serverless-apps preview`. While `pnpm dev` runs, the page of the local app shows a change after a reload.
 - An app without a page keeps `ui` as it is: `pnpm typecheck` checks it.
 
 ## Scopes
@@ -68,7 +68,14 @@ A scope outside `project`, such as `application.storage` (Crowdin Storage), `tm`
 
 ## Local run
 
-`pnpm dev` reads `CROWDIN_CLIENT_ID` and `CROWDIN_CLIENT_SECRET` from `.dev.vars`, which is not committed, and answers with an error when they are missing. The placeholder value `local` for both is enough to read `/manifest.json` and see what the app declares. An agent writes only such placeholders there.
+`pnpm dev` is for a person who wants to try changes without publishing each one. It keeps running until it is stopped, so start it only when they ask for it, in a terminal that stays open.
+
+- It needs a login (`crowdin-serverless-apps login`) and a folder linked to the app.
+- While it runs, Crowdin has a second app with this app's name, whose identifier ends with `-dev`: that one runs on this machine. The published app is not touched.
+- A change in `src` restarts the local app, and a change of its modules or scopes installs it in Crowdin again, with no `uninstall`. A change in `ui` shows after the page is reloaded in Crowdin.
+- The first run creates an OAuth app named after the app, with `(dev)` at the end, and writes `CROWDIN_CLIENT_ID` and `CROWDIN_CLIENT_SECRET` to `.dev.vars`, which is not committed. Leave those two lines as they are, and never print them.
+- Scheduled work does not run locally. Try it after `pnpm run publish`.
+- Stopping it (Ctrl+C) removes the local app from Crowdin, with what the person set up for it there.
 
 ## Architecture
 
