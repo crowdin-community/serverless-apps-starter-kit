@@ -38,9 +38,10 @@ A change is finished when the last step holds, not when the code compiles.
 
 1. Edit `src/index.ts`, and the pages in `ui`. Done when `pnpm typecheck` passes.
 2. Make `scopes` cover the Crowdin API calls of the code. Done when `manifest validate` reports no finding.
-3. Run `pnpm run publish`. When the app is installed and the change touches its modules or scopes, run `uninstall` before it. Done when it ends without an error and prints the app's address.
-4. Open `/manifest.json` at that address. Done when it lists the modules and the scopes of this change.
-5. Tell the person what to try in Crowdin, and pass on anything `publish` asked of them. Then run `pnpm logs`. Done when the requests of that try are in the logs without an error. A request can take a while to reach the logs, so look again before you conclude that it is missing.
+3. When the change replaces the modules or changes what the app does, rewrite `README.md` and "What this app is" above. Done when both name every module of `src/index.ts` and nothing that the app no longer has.
+4. Run `pnpm run publish`. When the app is installed and the change touches its modules or scopes, run `uninstall` before it. Done when it ends without an error and prints the app's address.
+5. Open `/manifest.json` at that address. Done when it lists the modules and the scopes of this change.
+6. Tell the person what to try in Crowdin, and pass on anything `publish` asked of them. Then run `pnpm logs`. Done when the requests of that try are in the logs without an error. A request can take a while to reach the logs, so look again before you conclude that it is missing.
 
 `create` deployed the sample app and installed nothing in Crowdin: `publish` installs the app when it is not installed. Without `uninstall` before a publish that changes the modules or the scopes, Crowdin keeps the old ones. `uninstall` also removes what the person set up for the app in Crowdin, such as who can use it, so tell them first. Crowdin accepts an app only when it has a module, so the app always keeps at least one.
 
@@ -50,7 +51,7 @@ A page of a module is a React file `ui/<name>.tsx` with a default export. The na
 
 - Components come from `@crowdin/serverless-apps-sdk/ui`. `ui/styles.css` gives them Tailwind and the Crowdin theme. The build imports it into every page.
 - `useCrowdinContext`, `useTheme`, `useCrowdinEvent` and `appFetch` come from `@crowdin/app-project-module/ui`, never from `@crowdin/serverless-apps-sdk`. A page has no `AppUiProvider`.
-- A page reads and writes data through a route of the app: `appFetch("/api/<route>")` sends the Crowdin JWT, and the route checks it as [Architecture](#architecture) shows.
+- A page reads and writes data through a route of the app: `appFetch("/api/<route>")` sends the Crowdin JWT, and a middleware checks it as [Architecture](#architecture) shows.
 - An editor panel learns its string from `useCrowdinEvent("string.change", handler)`. The event comes when the person moves to a string, not when the panel opens: until then, the panel asks them to pick one.
 - Shared components go in a folder of `ui`, such as `ui/components`: each file directly in `ui` is a page.
 - The text of a page has no translation catalogs: write it without Lingui macros.
@@ -61,6 +62,8 @@ A page of a module is a React file `ui/<name>.tsx` with a default export. The na
 ## Scopes
 
 `scopes` in `src/index.ts` is a plain list of `Scope` values written in place, because the build reads it from this file. Narrow it to what the code calls: `manifest validate` names a declared scope that no call uses.
+
+Call Crowdin through the methods of the API client, such as `client.tasksApi.addTask(...)`: `manifest validate` reads those calls and does not see a request sent by its path. When a response has a field that its type lacks, cast the response and keep the call.
 
 A scope outside `project`, such as `application.storage` (Crowdin Storage), `tm` or `glossary`, is first added by the person to the app's OAuth app in Crowdin.
 
@@ -79,26 +82,37 @@ A scope outside `project`, such as `application.storage` (Crowdin Storage), `tm`
 
 ## Architecture
 
-- `src/index.ts` is the whole app. `createCloudflareWorker` takes a function from the environment to the app configuration (`name`, `identifier`, `clientId`, `clientSecret`, `scopes` and the modules) and, as its second argument, options. Routes of your own go in the `setup` option, which receives the Express `app` and `crowdinApp`.
-- A route of your own that a page calls takes the Crowdin JWT that `appFetch` sends. The route checks it and gets the context and a Crowdin API client:
+- `src/index.ts` is the whole app. `createCloudflareWorker` takes a function from the environment to the app configuration (`name`, `identifier`, `clientId`, `clientSecret`, `scopes` and the modules) and, as its second argument, options. Routes of your own go in the `setup` option, which receives the Express `app`, `crowdinApp` and `env`.
+- A route of your own that a page calls takes the Crowdin JWT that `appFetch` sends. One middleware checks it for every route under `/api` and gives each the context and a Crowdin API client, and one handler after the routes answers for a route that throws:
 
   ```ts
   // in setup: ({ app, crowdinApp }) => { ... }
+  // import type { CrowdinClientRequest } from "@crowdin/app-project-module";
+  // import type { NextFunction, Request, Response } from "express";
+  app.use("/api", crowdinApp.jwtMiddleware({ moduleKey: crowdinApp.getModuleKeys("projectTools") }));
+
+  // a cast written inside a route does not compile when the path has a parameter
+  const caller = (req: Request) => req as CrowdinClientRequest;
+
   app.get("/api/progress", async (req, res) => {
-    const { context, client } = await crowdinApp.establishCrowdinConnection({
-      authRequest: req,
-      moduleKey: crowdinApp.getModuleKeys("projectTools"),
-    });
-    // context.jwtPayload.context has project_id, organization_id and user_id
+    const { crowdinContext, getClient } = caller(req);
+    const client = await getClient();
+    // crowdinContext.crowdinId is the organization;
+    // crowdinContext.jwtPayload.context has project_id and user_id
+    res.json(/* ... */);
+  });
+
+  app.use("/api", (error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error(error);
+    res.status(500).json({ error: "Something went wrong" });
   });
   ```
 
-  `moduleKey` names the modules whose pages may call the route: `crowdinApp.getModuleKeys("<option>")` gives the keys of the modules under that option of the configuration, such as `"editorRightPanel"`. The call throws when the JWT is missing, expired or from another module, so answer `401` then.
+  `moduleKey` names the modules whose pages may call the routes: `crowdinApp.getModuleKeys("<option>")` gives the keys of the modules under that option of the configuration, such as `"editorRightPanel"`, and a list of several options' keys lets the pages of all of them in. The middleware answers `403` itself when the JWT is missing, expired or from another module, so a route has no check and no `try` of its own: it catches only an error that the page explains to the person.
+- What the app remembers goes in the SDK's store first: `metadataStore`, imported from `@crowdin/app-project-module`, has `saveMetadata({ id, metadata, crowdinId })`, `getMetadata(id)` and `deleteMetadata(id)`, with nothing to create. Every organization that has the app shares the ids, so put the organization in each one: it is `crowdinContext.crowdinId` in a route, `credentials.id` in `crowdinApp.forEachCrowdinConnection`, and `String(webhookContext.domain || webhookContext.organizationId)` in a webhook callback. A table of your own is for data that one value under an id does not fit: many rows that the app looks up by a field, sorts, pages through or counts, or a row that two requests may change at the same moment. A queue, a log and a history are examples. Declare it as `customTables: { schema: {}, d1Migrations: [{ name, run }] }` in the configuration, which creates it once, and query it through `env.DB`.
 - `wrangler.jsonc` configures the build and the local run only. For the deployed app, Crowdin supplies what the file declares for local work (the database, the file storage, the assets, the variables) and the hostname, so the file has no `account_id`, `routes` or `triggers`.
 - The app identifier reaches the code as the `APP_IDENTIFIER` variable, so keep `identifier: env.APP_IDENTIFIER`.
 - Scheduled work goes through the SDK: call `crowdinApp.cron.schedule(expression, task)` in `setup`. Crowdin drives the schedule; the SDK documentation on background jobs has its limits on Workers.
 - `public/` is the static assets directory. Keep its name and `assets.directory` in `wrangler.jsonc` as they are: the build expects them. `public/assets` holds the SDK's UI files, and `public/ui` the built pages; both are generated and not committed. The app logo is `public/logo.png`; without that file the SDK draws a letter logo from the app name.
 - `.env` ties this folder to the deployed app. The CLI writes it and it is not committed, so keep it. In a fresh clone it is missing, and `publish` says so: `pnpm exec crowdin-serverless-apps link` writes it again for an app the account already has. Never run `create` for that, which registers a second app.
 - Keep `package.json` dependencies to what the Worker imports. The packages of the pages (React, the UI kit, Tailwind) and `wrangler` are dev dependencies: the build bundles the pages, and it uses the `wrangler` version pinned here.
-
-There are no tests.
